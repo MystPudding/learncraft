@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can feedback overshoot?</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 system-ui,sans-serif;color:#162a35;background:#f0f5f6}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,49rem);margin:2.5rem auto 4rem}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.1;margin:0 0 1rem;letter-spacing:-.035em}h2{font-size:1.15rem}
+section,details{background:#fff;border:1px solid #b8cdd1;border-radius:.7rem;padding:1.15rem;margin:1rem 0}
+p,ol{margin:.7rem 0}main>p{max-width:65ch}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.8rem 0}
+label,summary{font-weight:650}button,select,input{font:inherit}button,select{border:1px solid #366478;border-radius:.3rem;padding:.35rem .7rem;color:#142f40;background:#fff}
+button:enabled,summary{cursor:pointer}button:disabled{opacity:.58}input[type="range"]{max-width:100%;accent-color:#09675f}
+:focus-visible{outline:3px solid #924600;outline-offset:3px}output,.metric{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;background:#f6f9fa;border-radius:.3rem}svg text{font:13px system-ui;fill:#183140}
+.stack{padding-left:1.6rem}.stack li{padding:.25rem;margin:.15rem 0;background:#eef5f6}
+@media print{:root,section,details{background:#fff;color:#111}main{margin:0;width:100%}.controls{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can feedback overshoot?</h1>
+<p>A conveyor carriage should stop at the target mark, 5 cm from the start. Its controller measures the remaining distance, then moves a fraction of that distance. See how the fraction changes the response.</p>
+<section aria-labelledby="experiment">
+<h2 id="experiment">Move the carriage</h2>
+<p>At each step, error = target − position. The next position is the current position plus gain × error. Changing the gain restarts the trial.</p>
+<div class="controls">
+<label for="gain">Gain</label><input id="gain" type="range" min="0" max="2.2" step="0.1" value="0.5">
+<output id="gain-value" for="gain">0.5</output>
+<button id="step" type="button">Step</button><button id="reset" type="button">Reset trial</button>
+</div>
+<p id="reading" class="metric" role="status">Step 0 · position 0.00 cm · error 5.00 cm</p>
+<svg viewBox="0 0 420 215" role="img" aria-label="Carriage position in centimeters by step. The dashed horizontal line marks the five centimeter target. Values are also shown below.">
+<path d="M56 18V172H398" fill="none" stroke="#566f7b"/>
+<path d="M56 95H398" fill="none" stroke="#824510" stroke-dasharray="6 5"/>
+<text x="62" y="88">Target 5 cm</text><text x="50" y="17" text-anchor="end">30</text>
+<text x="50" y="171" text-anchor="end">−20</text><text x="9" y="94">cm</text>
+<text x="52" y="193">0</text><text x="393" y="193">8</text><text x="204" y="208">Step</text>
+<polyline id="trace" points="56,110.4" fill="none" stroke="#09675f" stroke-width="3"/>
+<circle id="position" cx="56" cy="110.4" r="4" fill="#09675f"/>
+</svg>
+<p class="metric">Position history (cm, from step 0)<br><span id="history">0.00</span></p>
+<noscript><p>The model can be worked by hand. With gain 0.5, the positions are 0 → 2.5 → 3.75 → 4.375 cm. With gain 1.5, they are 0 → 7.5 → 3.75 → 5.625 cm.</p></noscript>
+</section>
+<section><h2>Predict before stepping</h2>
+<p>Try gain 1.5. Should the carriage cross the target? Will the magnitude of its error grow or shrink on the next step?</p>
+<details><summary>Reveal the reasoning</summary><p>It first moves to 7.5 cm. The error goes from +5 to −2.5 cm because each update multiplies the error by 1 − gain = −0.5. Its sign alternates and its magnitude halves. Gain 2.2 instead multiplies the error by −1.2, producing growing oscillations in this model.</p></details>
+<p>This model assumes discrete steps and immediate, unlimited motion. Real motors have delays and limits.</p></section>
+</main>
+<script>
+"use strict";
+const target = 5;
+const stepLimit = 8;
+const byId = (id) => document.getElementById(id);
+const gain = byId("gain");
+const step = byId("step");
+let positions = [0];
+
+function render() {
+  const index = positions.length - 1;
+  const position = positions[index];
+  const error = target - position;
+  const coordinates = positions.map((value, i) => [
+    56 + i * (342 / stepLimit),
+    18 + (30 - value) * (154 / 50),
+  ]);
+  byId("gain-value").value = Number(gain.value).toFixed(1);
+  byId("reading").textContent = "Step " + index + " · position " + position.toFixed(2)
+    + " cm · error " + error.toFixed(2) + " cm";
+  byId("history").textContent = positions.map((value) => value.toFixed(2)).join(" → ");
+  byId("trace").setAttribute("points", coordinates.map((point) => point.join(",")).join(" "));
+  const [x, y] = coordinates[index];
+  byId("position").setAttribute("cx", x);
+  byId("position").setAttribute("cy", y);
+  step.disabled = index === stepLimit;
+}
+
+function reset() {
+  positions = [0];
+  render();
+}
+
+step.addEventListener("click", () => {
+  const position = positions.at(-1);
+  positions.push(position + Number(gain.value) * (target - position));
+  render();
+});
+gain.addEventListener("input", reset);
+byId("reset").addEventListener("click", reset);
+render();
+</script>
+</body>
+</html>

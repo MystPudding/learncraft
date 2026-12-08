@@ -1,0 +1,4 @@
+interface:
+  display_name: "Learncraft"
+  short_description: "Build understanding through guided study"
+  default_prompt: "Use $learncraft to explain a difficult concept from first principles and check my understanding."

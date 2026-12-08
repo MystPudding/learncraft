@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow a recursive call</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 system-ui,sans-serif;color:#162a35;background:#f0f5f6}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,49rem);margin:2.5rem auto 4rem}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.1;margin:0 0 1rem;letter-spacing:-.035em}h2{font-size:1.15rem}
+section,details{background:#fff;border:1px solid #b8cdd1;border-radius:.7rem;padding:1.15rem;margin:1rem 0}
+p,ol{margin:.7rem 0}main>p{max-width:65ch}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.8rem 0}
+label,summary{font-weight:650}button,select,input{font:inherit}button,select{border:1px solid #366478;border-radius:.3rem;padding:.35rem .7rem;color:#142f40;background:#fff}
+button:enabled,summary{cursor:pointer}button:disabled{opacity:.58}input[type="range"]{max-width:100%;accent-color:#09675f}
+:focus-visible{outline:3px solid #924600;outline-offset:3px}output,.metric{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;background:#f6f9fa;border-radius:.3rem}svg text{font:13px system-ui;fill:#183140}
+.stack{padding-left:1.6rem}.stack li{padding:.25rem;margin:.15rem 0;background:#eef5f6}
+@media print{:root,section,details{background:#fff;color:#111}main{margin:0;width:100%}.controls{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Follow a recursive call</h1>
+<p>Each unfinished call keeps its own input and waits for a result. Step through factorial to see when calls enter the stack and when their results return.</p>
+<section aria-labelledby="experiment">
+<h2 id="experiment">Inspect the call stack</h2>
+<p>The usual rule is <code>factorial(0) = 1</code> and <code>factorial(n) = n × factorial(n − 1)</code> for positive integers.</p>
+<div class="controls">
+<label for="input">Starting n</label><select id="input"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+<label><input id="base-case" type="checkbox" checked> Use base case</label>
+</div>
+<div class="controls"><button id="step" type="button">Step</button><button id="reset" type="button">Reset trace</button></div>
+<p id="reading" role="status">Ready to enter factorial(3).</p>
+<p><strong>Frames, oldest first</strong></p>
+<ol id="stack" class="stack"></ol><p id="empty">No active frames.</p>
+<p>The demo stops at six active frames if another call is attempted. A runtime’s actual stack limit varies. Changing either input restarts the trace.</p>
+<noscript><p>For n = 2, push frames for 2, 1 and 0. Return 1 from 0, then 1 × 1 from 1, then 2 × 1 from 2. Without the base case the inputs continue below zero.</p></noscript>
+</section>
+<section><h2>Predict the next two returns</h2>
+<p>Starting at n = 3, pause when factorial(0) first appears. Which frame receives 1, and what does that frame return?</p>
+<details><summary>Reveal the reasoning</summary><p>factorial(1) receives 1 and returns 1 × 1 = 1 to factorial(2). That frame returns 2 × 1 = 2. The next return gives factorial(3) = 6.</p></details>
+</section>
+</main>
+<script>
+"use strict";
+const maxFrames = 6;
+const byId = (id) => document.getElementById(id);
+const startingInput = byId("input");
+const baseCase = byId("base-case");
+const step = byId("step");
+let frames = [];
+let returned = null;
+let complete = false;
+
+function render(message) {
+  const list = byId("stack");
+  list.replaceChildren();
+  frames.forEach((input, index) => {
+    const item = document.createElement("li");
+    const waiting = index < frames.length - 1;
+    const context = waiting ? "waiting for factorial(" + (input - 1) + ")"
+      : returned !== null ? "received " + returned
+      : "active";
+    item.textContent = "factorial(" + input + ") · " + context;
+    list.append(item);
+  });
+  byId("empty").hidden = frames.length !== 0;
+  byId("reading").textContent = message;
+  step.disabled = complete;
+}
+
+function reset() {
+  frames = [];
+  returned = null;
+  complete = false;
+  render("Ready to enter factorial(" + startingInput.value + ").");
+}
+
+function returnFrom(input, value) {
+  frames.pop();
+  returned = value;
+  complete = frames.length === 0;
+  render("Return " + value + " from factorial(" + input + ")."
+    + (complete ? " Final result: " + value + "." : ""));
+}
+
+function advance() {
+  if (frames.length === 0) {
+    const input = Number(startingInput.value);
+    frames.push(input);
+    render("Enter factorial(" + input + ").");
+    return;
+  }
+  const input = frames.at(-1);
+  if (returned !== null) {
+    returnFrom(input, input * returned);
+  } else if (baseCase.checked && input === 0) {
+    returnFrom(input, 1);
+  } else if (frames.length === maxFrames) {
+    complete = true;
+    render("Stack limit reached while trying factorial(" + (input - 1) + "). No result.");
+  } else {
+    frames.push(input - 1);
+    render("factorial(" + input + ") calls factorial(" + (input - 1) + ").");
+  }
+}
+
+step.addEventListener("click", advance);
+byId("reset").addEventListener("click", reset);
+startingInput.addEventListener("change", reset);
+baseCase.addEventListener("change", reset);
+reset();
+</script>
+</body>
+</html>

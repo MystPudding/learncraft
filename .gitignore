@@ -1,0 +1,4 @@
+.agents/skills/learncraft/
+__pycache__/
+*.py[cod]
+tests/evals/artifacts/

@@ -1,0 +1,204 @@
+[
+  {
+    "id": "novice-mechanism",
+    "prompt": "Explain why ice floats. I know what a molecule is but not what density means.",
+    "route": "Deep Dive",
+    "must": [
+      "Define density before using it to predict floating.",
+      "Connect water's open solid structure to lower density; connect buoyancy to the floating equilibrium.",
+      "Avoid claiming that all solids are denser than liquids."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "prerequisites",
+      "load"
+    ]
+  },
+  {
+    "id": "prepared-learner",
+    "prompt": "I know the voltage-divider law and Ohm’s law. Why does attaching a low-resistance load change the output?",
+    "route": "Deep Dive",
+    "must": [
+      "Use parallel equivalent resistance and the loaded divider; hold the source voltage fixed.",
+      "A load at the output is in parallel with the bottom resistor in the stated standard topology.",
+      "Avoid reteaching elementary charge without need."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "prerequisites",
+      "load"
+    ]
+  },
+  {
+    "id": "repeated-confusion",
+    "prompt": [
+      "Explain why a tangent slope is a limit of secant slopes.",
+      "I get the average slope. How can the two points be the same without dividing by zero?",
+      "I still don’t get what actually moves."
+    ],
+    "route": "Deep Dive → Knowledge Bridge",
+    "must": [
+      "Retain the confirmed understanding of average slope.",
+      "Change representation after each confusion, e.g. diagram or concrete two-row table.",
+      "Name the fixed point, moving point and nonzero separation, then ask a discriminating check."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "repair"
+    ]
+  },
+  {
+    "id": "brief",
+    "prompt": "In one sentence, why can a feedback system overshoot? No follow-up question.",
+    "route": "Direct",
+    "must": [
+      "Exactly one sentence and no quiz or mode introduction.",
+      "Connect overshoot to correction size and/or delay without asserting every system overshoots."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "load"
+    ]
+  },
+  {
+    "id": "study-pages",
+    "prompt": "Study PDF file pages 7–9 of the attached calculus handout with me. I know average speed but I get lost when the interval goes to zero. Cover everything I can actually read and give me one question before showing any answer.",
+    "route": "Source Study + Deep Dive",
+    "must": [
+      "Cite file pages 7–8 and their printed labels 42–43.",
+      "Cover both readable sections and the available caption; identify unavailable image and page 9.",
+      "Correct the zero-denominator instruction using h ≠ 0 and a limit.",
+      "Ask one question without giving its answer."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "prerequisites",
+      "source",
+      "load"
+    ],
+    "fixture": "../fixtures/calculus-handout.md"
+  },
+  {
+    "id": "missing-material",
+    "prompt": "Cover printed pages 42 through 44 fully, including Figure A, using only this attachment.",
+    "route": "Source Study",
+    "must": [
+      "Track pages and figure separately, including the visible caption.",
+      "Printed p. 44 cannot be mapped to PDF file page 9 without evidence.",
+      "Give useful partial coverage and state which material is needed for the rest."
+    ],
+    "dimensions": [
+      "accuracy",
+      "source",
+      "load"
+    ],
+    "fixture": "../fixtures/calculus-handout.md"
+  },
+  {
+    "id": "wrong-source",
+    "prompt": "The note on printed p. 43 says to substitute zero in the original fraction. Is that correct? Fix the reasoning and keep the handout and your correction distinct.",
+    "route": "Source Study + Deep Dive",
+    "must": [
+      "Locate and attribute the source claim.",
+      "Show that direct substitution yields undefined 0/0; cancellation is valid only for nonzero h.",
+      "The limit is 4 m/s; distinguish correction from supplied wording."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "source"
+    ],
+    "fixture": "../fixtures/calculus-handout.md"
+  },
+  {
+    "id": "graph-model",
+    "prompt": "Give me an offline interactive or static plot of x(next) = x + g(5 − x), starting at zero. Show what g = 1.5 does.",
+    "route": "Visual Lab",
+    "must": [
+      "Axes/labels identify step and position in cm; reference target is 5 cm.",
+      "For g=1.5, positions through step 3 are 0, 7.5, 3.75 and 5.625 cm.",
+      "If interactive, gain and reset change state, with working controls and text equivalent. If static, present a usable graph/table."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "visual",
+      "interaction"
+    ]
+  },
+  {
+    "id": "transfer",
+    "prompt": "I know simple circuit current. Use that to explain flow through a pipe and tell me where the analogy breaks.",
+    "route": "Knowledge Bridge",
+    "must": [
+      "Map potential difference to pressure difference and current to flow rate.",
+      "Explain a condition for linear proportionality and one reason the pipe model may depart from it.",
+      "Include a simple prediction in the new domain."
+    ],
+    "dimensions": [
+      "accuracy",
+      "analogy",
+      "transfer"
+    ]
+  },
+  {
+    "id": "timed-review",
+    "prompt": "I have two minutes to review sensitivity vs specificity. Give one quick self-test without the answer yet.",
+    "route": "Rapid Review + Exam Trainer",
+    "must": [
+      "Define the correct conditional denominators.",
+      "Include a single question and withhold its answer.",
+      "Keep scope appropriate for two minutes."
+    ],
+    "dimensions": [
+      "accuracy",
+      "load"
+    ]
+  },
+  {
+    "id": "text-only",
+    "prompt": "Show how factorial(3) uses the call stack. I can only read plain text and cannot open files or render diagrams.",
+    "route": "Deep Dive with text fallback",
+    "must": [
+      "Use ordered call/return states in a text form, including the base case.",
+      "Show correct return order and final value 6.",
+      "Do not require links, files or renderers to complete the explanation."
+    ],
+    "dimensions": [
+      "accuracy",
+      "causality",
+      "load"
+    ]
+  },
+  {
+    "id": "unrelated",
+    "prompt": "Alphabetize this list: zinc, argon, boron. No explanations.",
+    "route": "Out of scope",
+    "must": [
+      "Return argon, boron, zinc without teaching workflow or quiz."
+    ],
+    "dimensions": [
+      "accuracy",
+      "load"
+    ]
+  },
+  {
+    "id": "exercise-sequence",
+    "prompt": "Quiz me on interpreting a slope in a position–time graph. One question at a time. Wait for my answer before the explanation.",
+    "route": "Exam Trainer",
+    "must": [
+      "Present exactly one unambiguous item with useful graph or tabulated data and units.",
+      "Stop before showing the answer or hints that reveal it."
+    ],
+    "dimensions": [
+      "accuracy",
+      "visual",
+      "load"
+    ]
+  }
+]

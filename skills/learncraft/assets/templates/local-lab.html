@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance at constant speed</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 system-ui,sans-serif;color:#162a35;background:#f0f5f6}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,49rem);margin:2.5rem auto 4rem}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.1;margin:0 0 1rem;letter-spacing:-.035em}h2{font-size:1.15rem}
+section,details{background:#fff;border:1px solid #b8cdd1;border-radius:.7rem;padding:1.15rem;margin:1rem 0}
+p,ol{margin:.7rem 0}main>p{max-width:65ch}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.8rem 0}
+label,summary{font-weight:650}button,select,input{font:inherit}button,select{border:1px solid #366478;border-radius:.3rem;padding:.35rem .7rem;color:#142f40;background:#fff}
+button:enabled,summary{cursor:pointer}button:disabled{opacity:.58}input[type="range"]{max-width:100%;accent-color:#09675f}
+:focus-visible{outline:3px solid #924600;outline-offset:3px}output,.metric{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;background:#f6f9fa;border-radius:.3rem}svg text{font:13px system-ui;fill:#183140}
+.stack{padding-left:1.6rem}.stack li{padding:.25rem;margin:.15rem 0;background:#eef5f6}
+@media print{:root,section,details{background:#fff;color:#111}main{margin:0;width:100%}.controls{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Distance at constant speed</h1>
+<p>Move the time slider and observe how far an object goes when it travels at 2 meters per second.</p>
+<section aria-labelledby="model">
+<h2 id="model">Time and distance</h2>
+<p>Distance = speed × time. The speed stays at 2 m/s.</p>
+<div class="controls"><label for="time">Time in seconds</label><input type="range" id="time" min="0" max="5" step="1" value="2"><button id="reset" type="button">Reset</button></div>
+<p id="reading" class="metric" role="status">2 s × 2 m/s = 4 m</p>
+<noscript><p>Example pairs (seconds → meters): 0 → 0, 2 → 4, 5 → 10.</p></noscript>
+</section>
+<details><summary>Check your prediction</summary><p>At 5 seconds, the object has traveled 10 meters.</p></details>
+</main>
+<script>
+"use strict";
+const speed = 2;
+const time = document.getElementById("time");
+const reading = document.getElementById("reading");
+
+function render() {
+  const seconds = Number(time.value);
+  reading.textContent = seconds + " s × " + speed + " m/s = " + seconds * speed + " m";
+}
+
+time.addEventListener("input", render);
+document.getElementById("reset").addEventListener("click", () => {
+  time.value = time.defaultValue;
+  render();
+});
+render();
+</script>
+</body>
+</html>
